@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CycleX - Admin Dashboard</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <h2>🚴 CycleX</h2>
+            <ul>
+                <li><a href="#dashboard" onclick="showSection('dashboard')">📊 Dashboard</a></li>
+                <li><a href="#bicycles" onclick="showSection('bicycles')">🚲 Bicycles</a></li>
+                <li><a href="#sales" onclick="showSection('sales')">💳 Sales</a></li>
+                <li><a href="#history" onclick="showSection('history')">📜 History</a></li>
+                <li><a href="#bill" onclick="showSection('bill')">🧾 Invoice</a></li>
+                <li><a href="#" onclick="logout()">🚪 Logout</a></li>
+            </ul>
+        </nav>
+        <main class="main-content">
+            <div id="dashboard" class="section active">
+                <h1>📊 Dashboard</h1>
+                <div class="cards">
+                    <div class="card">
+                        <h3>Total Bicycles</h3>
+                        <p id="totalBicycles">0</p>
+                    </div>
+                    <div class="card">
+                        <h3>Total Stock</h3>
+                        <p id="totalStock">0</p>
+                    </div>
+                    <div class="card">
+                        <h3>Total Sales</h3>
+                        <p id="totalSales">$0</p>
+                    </div>
+                    <div class="card">
+                        <h3>Low Stock Alert</h3>
+                        <p id="lowStock">0</p>
+                    </div>
+                </div>
+            </div>
+            <div id="bicycles" class="section">
+                <h1>🚲 Bicycle Management</h1>
+                <button onclick="openAddModal()" style="margin-bottom: 1.5rem;">➕ Add New Bicycle</button>
+                <input type="text" id="searchInput" placeholder="🔍 Search bicycles by name or brand..." onkeyup="searchBicycles()">
+                <table id="bicycleTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Warranty</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bicycleTableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div id="sales" class="section">
+                <h1>💳 Sales</h1>
+                <form id="saleForm">
+                    <div class="form-group">
+                        <label for="bicycleSelect">Select Bicycle:</label>
+                        <select id="bicycleSelect" required>
+                            <option value="">Choose a bicycle...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="saleQuantity">Quantity:</label>
+                        <input type="number" id="saleQuantity" placeholder="Enter quantity" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="discount">Discount (%):</label>
+                        <input type="number" id="discount" placeholder="0" min="0" max="100" step="0.01">
+                    </div>
+                    <p>Subtotal: $<span id="subtotalPrice">0.00</span></p>
+                    <p>Discount: -$<span id="discountAmount">0.00</span></p>
+                    <p style="font-size: 18px; font-weight: 700; color: var(--success-color);">Final Total: $<span id="totalPrice">0.00</span></p>
+                    <button type="submit">✅ Complete Sale</button>
+                </form>
+            </div>
+            <div id="bill" class="section">
+                <h1>🧾 Generate Invoice</h1>
+                <div class="form-group">
+                    <label for="billSaleId">Select Sale:</label>
+                    <select id="billSaleId">
+                        <option value="">Select a sale to generate invoice...</option>
+                    </select>
+                </div>
+                <button onclick="generateBill()">📄 Generate Invoice</button>
+            </div>
+            <div id="history" class="section">
+                <h1>📜 Sales History</h1>
+                <div class="form-group">
+                    <label for="filterDate">Filter by Date:</label>
+                    <input type="date" id="filterDate">
+                </div>
+                <button onclick="filterSales()" style="margin-bottom: 1.5rem;">🔍 Filter</button>
+                <table id="salesTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Bicycle</th>
+                            <th>Quantity</th>
+                            <th>Total Price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTableBody">
+                    </tbody>
+                </table>
+                <p style="margin-top: 1.5rem; font-size: 18px; font-weight: 600;">
+                    Total Sales: <span style="color: var(--success-color);">$<span id="totalSalesAmount">0.00</span></span>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bill/Invoice Modal -->
+    <div id="billModal" class="modal">
+        <div class="modal-content bill-content">
+            <span class="close" onclick="closeBillModal()">&times;</span>
+            <div id="billContent" class="bill-paper">
+                <!-- Bill content will be generated here -->
+            </div>
+            <button onclick="printBill()" style="margin-top: 20px; width: 100%;">🖨️ Print Invoice</button>
+        </div>
+    </div>
+
+    <!-- Modal for adding/editing bicycle -->
+    <div id="bicycleModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">🚲 Add New Bicycle</h2>
+            <form id="bicycleForm">
+                <input type="hidden" id="bicycleId">
+                <div class="form-group">
+                    <label for="bicycleName">Bicycle Name:</label>
+                    <input type="text" id="bicycleName" placeholder="e.g., Mountain Pro X" required>
+                </div>
+                <div class="form-group">
+                    <label for="brand">Brand:</label>
+                    <input type="text" id="brand" placeholder="e.g., Trek, Giant" required>
+                </div>
+                <div class="form-group">
+                    <label for="model">Model:</label>
+                    <input type="text" id="model" placeholder="e.g.,26, 24, 16, 12" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category:</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Mountain">⛰️ Mountain</option>
+                        <option value="Road">🏁 Road</option>
+                        <option value="BMX">🎪 BMX</option>
+                        <option value="Electric">⚡ Electric</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="costPrice">Cost Price ($):</label>
+                    <input type="number" id="costPrice" step="0.01"  required>
+                </div>
+                <div class="form-group">
+                    <label for="sellingPrice">Selling Price ($):</label>
+                    <input type="number" id="sellingPrice" step="0.01"  required>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Stock Quantity:</label>
+                    <input type="number" id="quantity" placeholder="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="warranty">Warranty (Years):</label>
+                    <input type="number" id="warranty" placeholder="10" min="0">
+                </div>
+                <button type="submit">💾 Save Bicycle</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="../firebase-config.js"></script>
+    <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/bill.js"></script>
+</body>
+</html>
